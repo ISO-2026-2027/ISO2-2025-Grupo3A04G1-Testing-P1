@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ParkingApp.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ISO2-2025-Grupo3A04G1-Testing-P1</a> &gt; <a href="index.source.html" class="el_package">es.uclm.iso2.parking</a> &gt; <span class="el_source">ParkingApp.java</span></div><h1>ParkingApp.java</h1><pre class="source lang-java linenums">package es.uclm.iso2.parking;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
+import java.util.Scanner;
+
+/**
+ * Console interface. It does not contain parking business rules.
+ */
+public final class ParkingApp {
+<span class="fc" id="L14">    private static final DateTimeFormatter FORMATTER =</span>
+<span class="fc" id="L15">            DateTimeFormatter.ofPattern(&quot;dd/MM/uuuu HH:mm&quot;)</span>
+<span class="fc" id="L16">                    .withResolverStyle(ResolverStyle.STRICT);</span>
+
+    private ParkingApp() {
+        // Utility class: no instances required.
+    }
+
+    public static void main(String[] args) {
+<span class="fc" id="L23">        try (Scanner scanner = new Scanner(System.in)) {</span>
+            try {
+<span class="fc" id="L25">                System.out.println(&quot;=== Parking fee calculator ===&quot;);</span>
+<span class="fc" id="L26">                System.out.print(&quot;Entry date and time (dd/MM/yyyy HH:mm): &quot;);</span>
+<span class="fc" id="L27">                LocalDateTime entry = LocalDateTime.parse(scanner.nextLine(), FORMATTER);</span>
+
+<span class="fc" id="L29">                System.out.print(&quot;Exit date and time (dd/MM/yyyy HH:mm): &quot;);</span>
+<span class="fc" id="L30">                LocalDateTime exit = LocalDateTime.parse(scanner.nextLine(), FORMATTER);</span>
+
+<span class="fc" id="L32">                ParkingStay stay = new ParkingStay(entry, exit);</span>
+<span class="fc" id="L33">                ParkingFeeCalculator calculator = new ParkingFeeCalculator();</span>
+<span class="fc" id="L34">                BigDecimal fee = calculator.calculate(stay);</span>
+
+<span class="fc" id="L36">                System.out.println(&quot;Total parking fee: &quot; + fee.toPlainString() + &quot; €&quot;);</span>
+<span class="fc" id="L37">            } catch (DateTimeParseException exception) {</span>
+<span class="fc" id="L38">                System.out.println(&quot;Error: invalid date/time format. Use dd/MM/yyyy HH:mm.&quot;);</span>
+<span class="fc" id="L39">            } catch (IllegalArgumentException | NullPointerException exception) {</span>
+<span class="fc" id="L40">                System.out.println(&quot;Error: &quot; + exception.getMessage());</span>
+<span class="fc" id="L41">            }</span>
+        }
+<span class="fc" id="L43">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
