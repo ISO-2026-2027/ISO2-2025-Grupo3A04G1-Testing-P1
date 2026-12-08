@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ParkingFeeCalculator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ISO2-2025-Grupo3A04G1-Testing-P1</a> &gt; <a href="index.source.html" class="el_package">es.uclm.iso2.parking</a> &gt; <span class="el_source">ParkingFeeCalculator.java</span></div><h1>ParkingFeeCalculator.java</h1><pre class="source lang-java linenums">package es.uclm.iso2.parking;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.util.Objects;
+
+/**
+ * Calculates the fee for a parking stay.
+ *
+ * Assumptions:
+ * - The first 30 minutes of the whole stay are free.
+ * - The rate is 0.05 euros per subsequent minute.
+ * - The 20-euro limit applies separately to each calendar day.
+ * - Time is counted in complete minutes (the console accepts minute precision).
+ */
+<span class="fc" id="L18">public final class ParkingFeeCalculator {</span>
+    private static final long FREE_MINUTES = 30;
+<span class="fc" id="L20">    private static final BigDecimal RATE_PER_MINUTE = new BigDecimal(&quot;0.05&quot;);</span>
+<span class="fc" id="L21">    private static final BigDecimal DAILY_LIMIT = new BigDecimal(&quot;20.00&quot;);</span>
+
+    public BigDecimal calculate(ParkingStay stay) {
+<span class="fc" id="L24">        Objects.requireNonNull(stay, &quot;Parking stay cannot be null&quot;);</span>
+
+<span class="fc" id="L26">        LocalDateTime current = stay.getEntryTime();</span>
+<span class="fc" id="L27">        LocalDateTime exit = stay.getExitTime();</span>
+
+<span class="fc" id="L29">        long freeMinutesRemaining = FREE_MINUTES;</span>
+<span class="fc" id="L30">        BigDecimal total = BigDecimal.ZERO;</span>
+
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        while (current.isBefore(exit)) {</span>
+<span class="fc" id="L33">            LocalDateTime nextDay = current.toLocalDate().plusDays(1).atStartOfDay();</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">            LocalDateTime segmentEnd = exit.isBefore(nextDay) ? exit : nextDay;</span>
+
+<span class="fc" id="L36">            long segmentMinutes = Duration.between(current, segmentEnd).toMinutes();</span>
+<span class="fc" id="L37">            long freeMinutes = Math.min(segmentMinutes, freeMinutesRemaining);</span>
+<span class="fc" id="L38">            freeMinutesRemaining -= freeMinutes;</span>
+
+<span class="fc" id="L40">            long chargeableMinutes = segmentMinutes - freeMinutes;</span>
+<span class="fc" id="L41">            BigDecimal dailyAmount = RATE_PER_MINUTE</span>
+<span class="fc" id="L42">                    .multiply(BigDecimal.valueOf(chargeableMinutes));</span>
+
+<span class="fc bfc" id="L44" title="All 2 branches covered.">            if (dailyAmount.compareTo(DAILY_LIMIT) &gt; 0) {</span>
+<span class="fc" id="L45">                dailyAmount = DAILY_LIMIT;</span>
+            }
+
+<span class="fc" id="L48">            total = total.add(dailyAmount);</span>
+<span class="fc" id="L49">            current = segmentEnd;</span>
+<span class="fc" id="L50">        }</span>
+
+<span class="fc" id="L52">        return total.setScale(2, RoundingMode.HALF_UP);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

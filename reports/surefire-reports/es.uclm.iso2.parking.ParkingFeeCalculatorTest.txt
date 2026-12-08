@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: es.uclm.iso2.parking.ParkingFeeCalculatorTest
+-------------------------------------------------------------------------------
+Tests run: 69, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.310 s -- in es.uclm.iso2.parking.ParkingFeeCalculatorTest
